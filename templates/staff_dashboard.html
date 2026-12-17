@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard | Blissful Abodes{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Staff Operations Dashboard</h1>
+    <p class="text-muted small mb-0">Monitor guest reservations and toggle live room availability</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Total Bookings</div>
+            <div class="fs-3 fw-bold">{{ stats.total_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Confirmed</div>
+            <div class="fs-3 fw-bold text-success">{{ stats.confirmed_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Checked-In</div>
+            <div class="fs-3 fw-bold text-primary">{{ stats.checked_in_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Available Rooms</div>
+            <div class="fs-3 fw-bold text-warning">{{ stats.available_rooms }} / {{ stats.total_rooms }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Availability Controls -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-door-closed me-2 text-primary"></i>Room Availability Control</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Room ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Rate</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td><code>{{ room.room_id }}</code></td>
+                    <td class="fw-semibold">{{ room.name }}</td>
+                    <td>{{ room.room_type }}</td>
+                    <td>${{ "%.2f"|format(room.price_per_night) }}</td>
+                    <td>
+                        {% if room.is_available %}
+                        <span class="badge bg-success">Available</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Unavailable</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('staff_toggle_room', room_id=room.room_id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm {% if room.is_available %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                                {{ 'Mark Unavailable' if room.is_available else 'Mark Available' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No rooms configured.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Guest Bookings Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-journal-check me-2 text-primary"></i>All Guest Bookings</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-end">Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td><code>{{ booking.booking_id }}</code></td>
+                    <td>
+                        <div class="fw-semibold">{{ booking.user_name }}</div>
+                        <div class="small text-muted">{{ booking.user_email }}</div>
+                    </td>
+                    <td>{{ booking.room_name }}</td>
+                    <td class="small">{{ booking.check_in }} &rarr; {{ booking.check_out }} ({{ booking.nights }}n)</td>
+                    <td class="fw-semibold">${{ "%.2f"|format(booking.total_price) }}</td>
+                    <td>
+                        <span class="badge {% if booking.status == 'Confirmed' %}bg-success{% elif booking.status == 'Checked-In' %}bg-primary{% elif booking.status == 'Checked-Out' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                            {{ booking.status }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('staff_update_booking', booking_id=booking.booking_id) }}" class="d-inline-flex gap-1">
+                            <select name="status" class="form-select form-select-sm" aria-label="Booking status">
+                                {% for status in booking_statuses %}
+                                <option value="{{ status }}" {% if booking.status == status %}selected{% endif %}>{{ status }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No bookings have been made yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Blissful Abodes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold text-center mb-1">Create Your Account</h2>
+                <p class="text-muted text-center small mb-4">Join Blissful Abodes to book rooms and manage stays</p>
+
+                <form method="post" action="{{ url_for('register') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="Alex Morgan">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="alex@example.com">
+                        {% if use_aws %}
+                        <div class="form-text text-success">
+                            <i class="bi bi-envelope-check me-1"></i>Guest emails are subscribed to Amazon SNS booking alerts.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" minlength="6" required placeholder="Minimum 6 characters">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required placeholder="Re-enter password">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="role" class="form-label fw-semibold">Account Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="guest" selected>Guest (Default - Browse &amp; Book Rooms)</option>
+                            <option value="staff">Staff (Testing - Monitor Bookings &amp; Availability)</option>
+                            <option value="admin">Admin (Testing - Manage Rooms &amp; View Summary)</option>
+                        </select>
+                        <div class="form-text">Select <strong>Guest</strong> for normal use, or choose Staff/Admin to test dashboards.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">Create Account</button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small text-muted mb-0">
+                    Already have an account? <a href="{{ url_for('login') }}" class="fw-semibold">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

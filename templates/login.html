@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Blissful Abodes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold text-center mb-1">Welcome Back</h2>
+                <p class="text-muted text-center small mb-4">Sign in to your Blissful Abodes account</p>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="you@example.com">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">Sign In</button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small text-muted mb-0">
+                    New to Blissful Abodes? <a href="{{ url_for('register') }}" class="fw-semibold">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

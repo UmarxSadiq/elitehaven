@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ room.name }} | Blissful Abodes{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('rooms') }}" class="text-decoration-none small">
+        <i class="bi bi-arrow-left me-1"></i>Back to All Rooms
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Room Summary Card -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="room-img-wrapper">
+                <img src="{{ room.image_url }}" alt="{{ room.name }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="room-img-fallback">
+                    <i class="bi bi-building fs-1 mb-2"></i>
+                    <span class="fw-semibold">{{ room.name }}</span>
+                </div>
+                <span class="badge {% if room.is_available %}bg-success{% else %}bg-secondary{% endif %} position-absolute top-0 end-0 m-2">
+                    {{ 'Available' if room.is_available else 'Unavailable' }}
+                </span>
+            </div>
+            <div class="card-body">
+                <span class="badge bg-light text-primary border mb-2">{{ room.room_type }}</span>
+                <h2 class="h4 fw-bold">{{ room.name }}</h2>
+                <p class="text-muted small">{{ room.description }}</p>
+
+                <ul class="list-group list-group-flush small mb-3">
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Rate per night</span>
+                        <span class="fw-bold text-primary">${{ "%.2f"|format(room.price_per_night) }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Max capacity</span>
+                        <span class="fw-semibold">{{ room.capacity }} guest{{ '' if room.capacity == 1 else 's' }}</span>
+                    </li>
+                </ul>
+
+                <div>
+                    <div class="small fw-semibold mb-2">Included Amenities</div>
+                    {% for amenity in room.amenities %}
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal me-1 mb-1">{{ amenity }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation Form -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="h4 fw-bold mb-1">Complete Your Reservation</h3>
+                <p class="text-muted small mb-4">Booking as <strong>{{ current_user.name }}</strong> ({{ current_user.email }})</p>
+
+                {% if not room.is_available %}
+                <div class="alert alert-warning">
+                    This room is currently marked unavailable by hotel staff. Please choose another room.
+                </div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('book_room', room_id=room.room_id) }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="check_in" class="form-label fw-semibold">Check-In Date</label>
+                            <input type="date" class="form-control" id="check_in" name="check_in" min="{{ today }}" value="{{ today }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="check_out" class="form-label fw-semibold">Check-Out Date</label>
+                            <input type="date" class="form-control" id="check_out" name="check_out" min="{{ tomorrow }}" value="{{ tomorrow }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="guests" class="form-label fw-semibold">Number of Guests</label>
+                        <select class="form-select" id="guests" name="guests" required>
+                            {% for n in range(1, room.capacity + 1) %}
+                            <option value="{{ n }}">{{ n }} Guest{{ '' if n == 1 else 's' }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="special_requests" class="form-label fw-semibold">Special Requests (Optional)</label>
+                        <textarea class="form-control" id="special_requests" name="special_requests" rows="3" placeholder="Early check-in, extra pillows, high floor..."></textarea>
+                    </div>
+
+                    <div class="bg-light rounded p-3 mb-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted">Estimated Total (<span id="nightsCount">1</span> night<span id="nightsPlural"></span>)</div>
+                            <div class="fw-bold fs-4 text-primary" id="estimatedTotal">${{ "%.2f"|format(room.price_per_night) }}</div>
+                        </div>
+                        {% if use_aws %}
+                        <span class="badge bg-success-subtle text-success-emphasis">
+                            <i class="bi bi-bell me-1"></i>SNS Email Alert Enabled
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold" {% if not room.is_available %}disabled{% endif %}>
+                        <i class="bi bi-check2-circle me-2"></i>Confirm Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const rate = {{ room.price_per_night|float }};
+        const checkInInput = document.getElementById("check_in");
+        const checkOutInput = document.getElementById("check_out");
+        const nightsEl = document.getElementById("nightsCount");
+        const pluralEl = document.getElementById("nightsPlural");
+        const totalEl = document.getElementById("estimatedTotal");
+
+        function updateEstimate() {
+            const d1 = new Date(checkInInput.value);
+            const d2 = new Date(checkOutInput.value);
+            if (!isNaN(d1) && !isNaN(d2) && d2 > d1) {
+                const nights = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+                nightsEl.textContent = nights;
+                pluralEl.textContent = nights === 1 ? "" : "s";
+                totalEl.textContent = "$" + (nights * rate).toFixed(2);
+            } else {
+                nightsEl.textContent = "0";
+                pluralEl.textContent = "s";
+                totalEl.textContent = "$0.00";
+            }
+        }
+
+        checkInInput.addEventListener("change", updateEstimate);
+        checkOutInput.addEventListener("change", updateEstimate);
+        updateEstimate();
+    })();
+</script>
+{% endblock %}

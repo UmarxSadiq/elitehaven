@@ -1,0 +1,127 @@
+{
+  "users": [
+    {
+      "email": "sameentajvalluru96@gmail.com",
+      "name": "sadik",
+      "password_hash": "scrypt:32768:8:1$CfwrUnbWJfOj9G8j$0ef0ba9df21eacefd2f94a8eb7935bf26e8850d88b860a424a6ce37b16638124e4532875f8fb5765297f0420d00efee46c4a065b4009a6192f5c59e42933ebb9",
+      "role": "guest",
+      "created_at": "2026-12-16T12:31:41Z"
+    }
+  ],
+  "rooms": [
+    {
+      "room_id": "room-101",
+      "name": "Sunrise Deluxe Suite",
+      "room_type": "Suite",
+      "price_per_night": 189.0,
+      "capacity": 2,
+      "description": "Bright corner suite with panoramic city views, a plush king bed, and a private espresso bar.",
+      "amenities": [
+        "King Bed",
+        "Free Wi-Fi",
+        "Ocean Balcony",
+        "Breakfast Included"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-suite-101/800/500",
+      "is_available": true
+    },
+    {
+      "room_id": "room-102",
+      "name": "Garden View Twin",
+      "room_type": "Standard",
+      "price_per_night": 115.0,
+      "capacity": 2,
+      "description": "Cozy, peaceful room overlooking our manicured courtyard garden with two twin beds.",
+      "amenities": [
+        "2 Twin Beds",
+        "Free Wi-Fi",
+        "Courtyard View",
+        "Smart TV"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-garden-102/800/500",
+      "is_available": true
+    },
+    {
+      "room_id": "room-201",
+      "name": "Executive Business King",
+      "room_type": "Deluxe",
+      "price_per_night": 155.0,
+      "capacity": 2,
+      "description": "Designed for business and leisure travelers with an ergonomic workspace and high-speed fiber.",
+      "amenities": [
+        "King Bed",
+        "Work Desk",
+        "High-Speed Wi-Fi",
+        "Rain Shower"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-exec-201/800/500",
+      "is_available": true
+    },
+    {
+      "room_id": "room-202",
+      "name": "Family Haven Double",
+      "room_type": "Family",
+      "price_per_night": 220.0,
+      "capacity": 4,
+      "description": "Spacious family accommodation featuring two queen beds, a lounge sofa, and kid-friendly perks.",
+      "amenities": [
+        "2 Queen Beds",
+        "Lounge Sofa",
+        "Mini Fridge",
+        "Free Parking"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-family-202/800/500",
+      "is_available": true
+    },
+    {
+      "room_id": "room-301",
+      "name": "Skyline Penthouse",
+      "room_type": "Penthouse",
+      "price_per_night": 350.0,
+      "capacity": 4,
+      "description": "Top-floor luxury penthouse offering a private wraparound terrace, soaking tub, and butler service.",
+      "amenities": [
+        "Master Suite",
+        "Private Terrace",
+        "Soaking Tub",
+        "Lounge Access"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-penthouse-301/800/500",
+      "is_available": true
+    },
+    {
+      "room_id": "room-302",
+      "name": "Serenity Studio",
+      "room_type": "Standard",
+      "price_per_night": 99.0,
+      "capacity": 1,
+      "description": "Minimalist solo retreat crafted for restful sleep, quiet study, and effortless comfort.",
+      "amenities": [
+        "Queen Bed",
+        "Free Wi-Fi",
+        "Noise Insulation",
+        "Coffee Maker"
+      ],
+      "image_url": "https://picsum.photos/seed/blissful-studio-302/800/500",
+      "is_available": true
+    }
+  ],
+  "bookings": [
+    {
+      "booking_id": "BK-55FC42E3",
+      "user_email": "sameentajvalluru96@gmail.com",
+      "user_name": "sadik",
+      "room_id": "room-101",
+      "room_name": "Sunrise Deluxe Suite",
+      "room_type": "Suite",
+      "check_in": "2026-12-16",
+      "check_out": "2026-12-17",
+      "nights": 1,
+      "guests": 2,
+      "total_price": 189.0,
+      "special_requests": "",
+      "status": "Cancelled",
+      "created_at": "2026-12-16T12:32:15Z"
+    }
+  ]
+}

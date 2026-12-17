@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Blissful Abodes{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Admin Management Console</h1>
+    <p class="text-muted small mb-0">Add or remove hotel rooms and monitor platform users, bookings, and revenue</p>
+</div>
+
+<!-- Executive Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Total Users</div>
+            <div class="fs-3 fw-bold">{{ summary.total_users }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Rooms (Available)</div>
+            <div class="fs-3 fw-bold text-primary">{{ summary.total_rooms }} ({{ summary.available_rooms }})</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Active / Total Bookings</div>
+            <div class="fs-3 fw-bold text-success">{{ summary.active_bookings }} / {{ summary.total_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Active Revenue</div>
+            <div class="fs-3 fw-bold text-warning">${{ "%.2f"|format(summary.total_revenue) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Add Room Form -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-plus-square me-2 text-primary"></i>Add New Room</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin_add_room') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label small fw-semibold">Room Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="e.g. Royal Ocean Suite">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-4">
+                            <label for="room_type" class="form-label small fw-semibold">Type</label>
+                            <select class="form-select" id="room_type" name="room_type">
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Family">Family</option>
+                                <option value="Penthouse">Penthouse</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="price_per_night" class="form-label small fw-semibold">Price ($/night)</label>
+                            <input type="number" class="form-control" id="price_per_night" name="price_per_night" min="1" step="0.01" required placeholder="175">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="capacity" class="form-label small fw-semibold">Capacity</label>
+                            <input type="number" class="form-control" id="capacity" name="capacity" min="1" max="10" value="2" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label small fw-semibold">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2" required placeholder="Describe the room view, bedding, and vibe..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="amenities" class="form-label small fw-semibold">Amenities (comma-separated)</label>
+                        <input type="text" class="form-control" id="amenities" name="amenities" placeholder="King Bed, Free Wi-Fi, Balcony">
+                    </div>
+                    <div class="mb-3">
+                        <label for="image_url" class="form-label small fw-semibold">Image URL (Optional)</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" placeholder="Leave blank for auto placeholder image">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_available" name="is_available" checked>
+                        <label class="form-check-label small" for="is_available">Available for immediate booking</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Add Room</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing Rooms Table -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-building me-2 text-primary"></i>Manage Rooms</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Room</th>
+                            <th>Type</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th class="text-end">Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ room.name }}</div>
+                                <div class="small text-muted"><code>{{ room.room_id }}</code> &bull; Cap: {{ room.capacity }}</div>
+                            </td>
+                            <td>{{ room.room_type }}</td>
+                            <td>${{ "%.2f"|format(room.price_per_night) }}</td>
+                            <td>
+                                <span class="badge {% if room.is_available %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ 'Available' if room.is_available else 'Unavailable' }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('admin_delete_room', room_id=room.room_id) }}" onsubmit="return confirm('Delete room {{ room.name }}?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No rooms available. Add one on the left!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users & Bookings Overview -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>Registered Users</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td class="fw-semibold">{{ user.name }}</td>
+                            <td class="small">{{ user.email }}</td>
+                            <td><span class="badge bg-secondary text-uppercase">{{ user.role }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">No registered users yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Recent Bookings Summary</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings[:10] %}
+                        <tr>
+                            <td><code>{{ booking.booking_id }}</code></td>
+                            <td class="small">{{ booking.user_name }}</td>
+                            <td class="small">{{ booking.room_name }}</td>
+                            <td class="fw-semibold">${{ "%.2f"|format(booking.total_price) }}</td>
+                            <td>
+                                <span class="badge {% if booking.status == 'Confirmed' %}bg-success{% elif booking.status == 'Checked-In' %}bg-primary{% elif booking.status == 'Checked-Out' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">No bookings yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
